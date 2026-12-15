@@ -111,13 +111,14 @@ jobs:
           bash scripts/run-in-env.sh '
             make defconfig
             make prereq
-            make tools/download toolchain/download -j$(($(nproc) * 2))
+            make tools/flock/compile -j1 V=s
+            make tools/download toolchain/download -j$(($(nproc) * 2)) || make tools/download toolchain/download -j1 V=s
             SMALL_FILES="$(find dl -maxdepth 2 -type f -size -1024c ! -path "dl/go-mod-cache/*" 2>/dev/null || true)"
             if [ -n "$SMALL_FILES" ]; then
               echo "[WARN] Removing suspicious <1KiB files in dl/ and retrying download:"
               printf "%s\n" "$SMALL_FILES" | xargs -r ls -l
               printf "%s\n" "$SMALL_FILES" | xargs -r rm -f
-              make tools/download toolchain/download -j$(($(nproc) * 2))
+              make tools/download toolchain/download -j$(($(nproc) * 2)) || make tools/download toolchain/download -j1 V=s
             fi
           '
           echo "ready=true" >> "$GITHUB_OUTPUT"
