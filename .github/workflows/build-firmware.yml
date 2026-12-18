@@ -381,6 +381,15 @@ jobs:
           git -C "$ZWRT_DIR" fetch --depth=1 origin "$ZWRT_SHA"
           git -C "$ZWRT_DIR" checkout FETCH_HEAD
 
+      - name: Fix ZTE vhost-net TUN dependency ordering
+        run: |
+          # The virtual kmod-tun dependency does not order kernel package builds
+          # before vhost-net; use its actual ZTE provider when available.
+          if grep -q '^define KernelPackage/npu-tun$' "$ZWRT_DIR/package/kernel/linux/modules/zte.mk"; then
+            sed -i '/^define KernelPackage\/vhost-net$/,/^endef$/ s/DEPENDS:=+kmod-tun +kmod-vhost/DEPENDS:=+TARGET_zte:kmod-npu-tun +!TARGET_zte:kmod-tun +kmod-vhost/' \
+              "$ZWRT_DIR/package/kernel/linux/modules/virt.mk"
+          fi
+
       - name: Sync external OpenWrt packages
         env:
           EXTERNAL_PKGS_LOCK: ${{ needs.plan.outputs.external_pkgs_lock }}
