@@ -260,6 +260,7 @@ jobs:
           bash scripts/run-in-env.sh '
             make defconfig
             make prereq
+            make tools/flock/compile
             ok=0
             for i in 1 2 3; do
               if make tools/download toolchain/download -j$(($(nproc) * 2)); then ok=1; break; fi
