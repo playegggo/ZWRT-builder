@@ -260,7 +260,15 @@ jobs:
           bash scripts/run-in-env.sh '
             make defconfig
             make prereq
-            make tools/download toolchain/download -j$(($(nproc) * 2))
+            ok=0
+            for i in 1 2 3; do
+              if make tools/download toolchain/download -j$(($(nproc) * 2)); then ok=1; break; fi
+              echo "[WARN] download attempt $i failed, retrying..."
+              sleep $((i * 10))
+            done
+            if [ "$ok" != 1 ]; then
+              make tools/download toolchain/download -j1 V=s
+            fi
             SMALL_FILES="$(find dl -maxdepth 2 -type f -size -1024c ! -path "dl/go-mod-cache/*" 2>/dev/null || true)"
             if [ -n "$SMALL_FILES" ]; then
               echo "[WARN] Removing suspicious <1KiB files in dl/ and retrying download:"
