@@ -573,6 +573,11 @@ jobs:
 
             grep -q '^CONFIG_ALL_KMODS=y' .config
             grep -q '^# CONFIG_KERNEL_DEBUG_INFO is not set' .config
+            grep -q '^CONFIG_PACKAGE_firewall4=y' .config
+            if grep -q '^CONFIG_PACKAGE_firewall=y' .config; then
+              echo '[ERROR] Legacy firewall conflicts with firewall4 in device rootfs.' >&2
+              exit 1
+            fi
             if [ '${BUILD_MODE}' = 'multi' ]; then
               grep -q '^CONFIG_TARGET_PER_DEVICE_ROOTFS=y' .config
             fi
