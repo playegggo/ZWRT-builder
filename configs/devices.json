@@ -72,6 +72,36 @@
       "note": "维护者无此真机，未实测（16M kernel + 216M UBI）"
     },
     {
+      "slug": "skyworth_sk-d841n",
+      "name": "Skyworth SK-D841N (中国移动无 Wi-Fi, 含 POTS 口未支持)",
+      "category": "pon-nowifi",
+      "group": "pon-nowifi",
+      "wifi": false,
+      "has_sysupgrade": true,
+      "tested_by_maintainer": false,
+      "note": "维护者无此真机，未实测（zxboot 32M FIT conf@133 + 196M UBI，vid=5/TDY0A，POTS/SLIC 不支持）"
+    },
+    {
+      "slug": "star_sg651h",
+      "name": "STAR SG651H (仅 initramfs)",
+      "category": "pon-nowifi",
+      "group": "pon-nowifi",
+      "wifi": false,
+      "has_sysupgrade": false,
+      "tested_by_maintainer": false,
+      "note": "维护者无此真机且上游暂缓 sysupgrade.bin（仅产出 initramfs.itb，12M kernel + 224M UBI，YT8821 2.5G）"
+    },
+    {
+      "slug": "zte_f7015mv3",
+      "name": "ZTE ZXHN F7015MV3 (中国移动无 Wi-Fi)",
+      "category": "pon-nowifi",
+      "group": "pon-nowifi",
+      "wifi": false,
+      "has_sysupgrade": true,
+      "tested_by_maintainer": false,
+      "note": "维护者无此真机，未实测（vid=2，16M kernel + 216M UBI，RTL8226B 2.5G）"
+    },
+    {
       "slug": "zte_zxslc-sr1010",
       "name": "ZTE ZXSLC SR1010 (原厂双槽)",
       "category": "routers",
@@ -90,6 +120,17 @@
       "has_sysupgrade": true,
       "tested_by_maintainer": false,
       "note": "维护者无此真机，未实测（RTL8372N DSA 路由，16M kernel + 106M UBI）"
+    },
+    {
+      "slug": "zte_zxslc-sr7420",
+      "name": "ZTE ZXSLC SR7420 (问天 BE7200 MAX, 默认仅 initramfs)",
+      "category": "routers",
+      "group": "router-dualslot",
+      "wifi": false,
+      "wifi_builtin": "ath12k",
+      "has_sysupgrade": false,
+      "tested_by_maintainer": false,
+      "note": "维护者无此真机，未实测（RTL8372N DSA + 10G SFP+ + 双 QCN6224 Wi-Fi 7 内置 ath12k；sysupgrade.bin 需提供原厂 SR7420_UBOOT_BIN/HEADER_BIN）"
     },
     {
       "slug": "zte_g7615",
@@ -153,13 +194,13 @@
     },
     {
       "slug": "zte_f7615mv3",
-      "name": "ZTE ZXHN F7615MV3 (中国移动 Wi-Fi 6, 仅 initramfs)",
+      "name": "ZTE ZXHN F7615MV3 (中国移动 Wi-Fi 6)",
       "category": "pon-wifi",
       "group": "pon-wifi",
       "wifi": true,
-      "has_sysupgrade": false,
+      "has_sysupgrade": true,
       "tested_by_maintainer": false,
-      "note": "维护者无此真机且上游首阶段仅产出 initramfs.itb（vid=29，MT7916 Wi-Fi 6 开源 mt76，全闪存只读保护）"
+      "note": "维护者无此真机，未实测（vid=29，16M kernel + 216M UBI，MT7916 Wi-Fi 6 开源 mt76）"
     },
     {
       "slug": "zte_g7715v5",
@@ -171,6 +212,97 @@
       "has_sysupgrade": true,
       "tested_by_maintainer": false,
       "note": "维护者无此真机，未实测（QCN9224 Wi-Fi 7 内置开源 ath12k，ZX279201 2.5G 伴随桥，16M kernel + 217M UBI + 双 USB）"
+    },
+    {
+      "slug": "cmcc_fxm6000",
+      "name": "CMCC FXM6000 (中国移动繁星 FTTR Wi-Fi 6, 仅 initramfs)",
+      "category": "pon-wifi",
+      "group": "pon-wifi",
+      "wifi": true,
+      "has_sysupgrade": false,
+      "tested_by_maintainer": false,
+      "note": "维护者无此真机且上游暂缓 sysupgrade.bin（仅产出 initramfs.itb，zxboot 32M FIT + 185M UBI，MT7916 Wi-Fi 6 开源 mt76，ZX279201 FTTR）"
+    },
+    {
+      "slug": "cmdc_dcmg150",
+      "name": "CMDC DCMG150 (中国移动 FTTR Wi-Fi 6, 仅 initramfs)",
+      "category": "pon-wifi",
+      "group": "pon-wifi",
+      "wifi": true,
+      "has_sysupgrade": false,
+      "tested_by_maintainer": false,
+      "note": "维护者无此真机且上游暂缓 sysupgrade.bin（仅产出 initramfs.itb，zxboot 32M FIT + 185M UBI，MT7916 Wi-Fi 6 开源 mt76，ZX279201 FTTR）"
+    },
+    {
+      "slug": "skyworth_sk-d847n",
+      "name": "Skyworth SK-D847N (中国移动 10G PON Wi-Fi 6)",
+      "category": "pon-wifi",
+      "group": "pon-wifi",
+      "wifi": true,
+      "has_sysupgrade": true,
+      "tested_by_maintainer": false,
+      "note": "维护者无此真机，未实测（zxboot 32M FIT conf@133 + 196M UBI，vid=2/TDY09，MT7916 Wi-Fi 6 开源 mt76）"
+    },
+    {
+      "slug": "star_sg659hz",
+      "name": "STAR-NET SG659HZ (中国联通 Wi-Fi 6, 仅 initramfs)",
+      "category": "pon-wifi",
+      "group": "pon-wifi",
+      "wifi": true,
+      "has_sysupgrade": false,
+      "tested_by_maintainer": false,
+      "note": "维护者无此真机且上游暂缓 sysupgrade.bin（仅产出 initramfs.itb，zxboot 6M FIT + 230M UBI，MT7916 Wi-Fi 6 开源 mt76）"
+    },
+    {
+      "slug": "zte_g100s-17n3",
+      "name": "ZTE ZXEN G100S/G100P-17N3 (512M NAND, FTTR Wi-Fi 7, 仅 initramfs)",
+      "category": "pon-wifi",
+      "group": "pon-wifi",
+      "wifi": false,
+      "wifi_builtin": "mt7996",
+      "has_sysupgrade": false,
+      "tested_by_maintainer": false,
+      "note": "维护者无此真机且上游暂缓 sysupgrade.bin（仅产出 initramfs.itb，512M SPI-NAND 16M kernel + 464M UBI，MT7993 Wi-Fi 7 内置 mt7996e，ZX279201 FTTR）"
+    },
+    {
+      "slug": "zte_g7606v6",
+      "name": "ZTE ZXHN G7606V6 (中国联通 FTTR Wi-Fi 6)",
+      "category": "pon-wifi",
+      "group": "pon-wifi",
+      "wifi": true,
+      "has_sysupgrade": true,
+      "tested_by_maintainer": false,
+      "note": "维护者无此真机，未实测（vid=187，16M kernel + 216M UBI，MT7916 Wi-Fi 6 开源 mt76，ZX279201A FTTR）"
+    },
+    {
+      "slug": "zte_g7611v2",
+      "name": "ZTE ZXHN G7611V2 (FTTR Wi-Fi 6, 仅 initramfs)",
+      "category": "pon-wifi",
+      "group": "pon-wifi",
+      "wifi": true,
+      "has_sysupgrade": false,
+      "tested_by_maintainer": false,
+      "note": "维护者无此真机且上游暂缓 sysupgrade.bin（仅产出 initramfs.itb，16M kernel + UBI，MT7916 Wi-Fi 6 开源 mt76，ZX279201 FTTR）"
+    },
+    {
+      "slug": "zte_g7615a",
+      "name": "ZTE ZXHN G7615A (ZX279132 Syzygy 双 UBI)",
+      "category": "pon-wifi",
+      "group": "pon-wifi",
+      "wifi": true,
+      "has_sysupgrade": true,
+      "tested_by_maintainer": false,
+      "note": "维护者无此真机，未实测（ZX279132 四核，Syzygy 12M 64-bit FIT + 双 UBI，vid=139，MT7916 Wi-Fi 6 开源 mt76）"
+    },
+    {
+      "slug": "zte_hx5_fm1pro",
+      "name": "ZTE ZXHN HX5-FM1Pro (中国移动 FTTR, ZX279132)",
+      "category": "pon-wifi",
+      "group": "pon-wifi",
+      "wifi": true,
+      "has_sysupgrade": true,
+      "tested_by_maintainer": false,
+      "note": "维护者无此真机，未实测（ZX279132 四核，40M 64-bit FIT conf@132SG + 193M UBI，MT7976DN/MT7916AN Wi-Fi 6 开源 mt76）"
     }
   ]
 }

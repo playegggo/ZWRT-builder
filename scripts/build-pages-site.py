@@ -388,9 +388,9 @@ def render_index_html(meta: dict[str, Any], feeds: list[dict[str, Any]], base_ur
     run_url = meta.get("run_url") or f"https://github.com/{builder_repo}/actions"
     run_id = meta.get("run_id") or "-"
 
-    device_count = meta.get("device_count", 17)
+    device_count = meta.get("device_count", 30)
     untested_count = meta.get("untested_device_count", max(device_count - 1, 0))
-    mt76_count = meta.get("mt76_device_count", 7)
+    mt76_count = meta.get("mt76_device_count", 15)
     initial_meta_json = json.dumps(meta, ensure_ascii=False).replace("</", "<\\/")
 
     return f"""<!DOCTYPE html>

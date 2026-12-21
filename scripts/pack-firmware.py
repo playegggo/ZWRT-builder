@@ -2,7 +2,7 @@
 """Repackage OpenWrt build outputs into one self-contained .zip per device (+ Wi-Fi driver variant).
 
 Each archive contains:
-  - *-squashfs-sysupgrade.bin (if generated; e.g. omitted for zte_f7615mv3)
+  - *-squashfs-sysupgrade.bin (if generated; e.g. omitted for initramfs-only boards)
   - *-initramfs.itb           (if generated)
   - sha256sums.txt            (SHA256 checksums for the firmware images inside the zip)
   - README.txt                (device metadata, maintainer disclaimer, flashing hints)
