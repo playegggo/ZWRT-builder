@@ -69,7 +69,7 @@ concurrency:
 
 env:
   GH_REPO: ${{ github.repository }}
-  BUILD_IMAGE: ghcr.io/nattsu39/zwrt-build-env:ubuntu24.04
+  BUILD_IMAGE: ghcr.io/playegggo/zwrt-build-env:ubuntu24.04
   ZWRT_REPO: https://github.com/fxfall/ZWRT.git
   ZWRT_DIR: /workdir/zwrt
   PAGES_URL: https://playegggo.github.io/ZWRT-builder
