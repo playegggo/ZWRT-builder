@@ -25,7 +25,7 @@ concurrency:
 
 env:
   GH_REPO: ${{ github.repository }}
-  BUILD_IMAGE: ghcr.io/nattsu39/zwrt-build-env:ubuntu24.04
+  BUILD_IMAGE: ghcr.io/playegggo/zwrt-build-env:ubuntu24.04
   ZWRT_REPO: https://github.com/fxfall/ZWRT.git
   ZWRT_DIR: /workdir/zwrt
   CCACHE_SLOPPINESS: file_macro,locale,time_macros,pch_defines,random_seed
