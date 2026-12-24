@@ -387,7 +387,7 @@ jobs:
           git -C "$ZWRT_DIR" checkout FETCH_HEAD
 
       - name: Apply upstream compatibility patches
-        run: python3 scripts/patch-upstream.py "$ZWRT_DIR"
+        run: python3 scripts/patch-upstream.py "$ZWRT_DIR" "${{ matrix.profiles }}"
 
       - name: Sync external OpenWrt packages
         env:

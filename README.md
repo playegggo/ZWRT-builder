@@ -7,6 +7,7 @@
 > - 维护者本人**仅持有并实机测试过 `ZTE ZXHN F7005MV3` (`zte_f7005mv3`) 一款设备**。
 > - 其余 29 款机型（含 SR1010/SR7420 系列路由、其他无 Wi-Fi 光猫、15 款 MT7916 Wi-Fi 6 光猫的开源 `mt76` 固件、G100S-17N3 Wi-Fi 7 光猫的内置 `mt7996e` 固件，以及 G7715V5/SR7420 Wi-Fi 7 机型的内置 `ath12k` 固件）均严格按照上游 `fxfall/ZWRT` 的官方板型与驱动方案自动云编译产出，**维护者无对应真机、未经实机验证**。
 > - 刷写非 `zte_f7005mv3` 固件前，请务必查阅上游 [`docs/README.md`](https://github.com/fxfall/ZWRT/blob/next/docs/README.md) 做好原厂闪存/校准分区备份并确认 TTL 救砖方式。
+> - `zte_g7615av5` 的 `initramfs.itb` 救砖镜像移除了 DTS 中分区的只读保护；普通 `sysupgrade.bin` 保持上游保护。救砖时请先备份闪存，误写引导、参数或校准分区可能导致设备无法启动或失去功能。
 
 ---
 
