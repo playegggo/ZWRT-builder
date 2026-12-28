@@ -71,6 +71,7 @@ on:
         default: false
 
 permissions:
+  actions: read
   contents: write
   packages: read
   pages: write
@@ -984,6 +985,22 @@ jobs:
         with:
           name: github-pages-${{ github.run_attempt }}
           path: /tmp/pages-site
+
+      - name: Wait for Pages artifact to become visible
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ART_NAME: github-pages-${{ github.run_attempt }}
+        run: |
+          # Artifact listing is eventually consistent; deploy-pages fails if it runs too early.
+          for i in $(seq 1 30); do
+            if gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts?name=${ART_NAME}" \
+                 --jq '.artifacts | length' | grep -qv '^0$'; then
+              echo "Artifact ${ART_NAME} is visible."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::warning::Artifact ${ART_NAME} not visible after waiting; attempting deploy anyway."
 
       - name: Deploy GitHub Pages site
         id: deployment
