@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       zwrt_branch:
-        description: "Override upstream branch for this check (empty = repo var AUTO_BUILD_ZWRT_BRANCH or 'next')"
+        description: "Override upstream branch for this check (empty = repo var AUTO_BUILD_ZWRT_BRANCH or 'master')"
         type: string
-        default: "next"
+        default: "master"
       target:
         description: "Override target for this check (empty = repo var AUTO_BUILD_TARGET or 'all')"
         type: string
@@ -34,7 +34,7 @@ concurrency:
 env:
   GH_REPO: ${{ github.repository }}
   ZWRT_REPO: https://github.com/fxfall/ZWRT.git
-  ZWRT_BRANCH: next
+  ZWRT_BRANCH: master
 
 jobs:
   poll:
@@ -48,7 +48,7 @@ jobs:
         run: |
           BRANCH="${{ inputs.zwrt_branch }}"
           [ -n "$BRANCH" ] || BRANCH="${{ vars.AUTO_BUILD_ZWRT_BRANCH }}"
-          [ -n "$BRANCH" ] || BRANCH="${ZWRT_BRANCH:-next}"
+          [ -n "$BRANCH" ] || BRANCH="${ZWRT_BRANCH:-master}"
 
           TARGET="${{ inputs.target }}"
           [ -n "$TARGET" ] || TARGET="${{ vars.AUTO_BUILD_TARGET }}"
