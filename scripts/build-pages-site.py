@@ -377,7 +377,7 @@ def render_index_html(meta: dict[str, Any], feeds: list[dict[str, Any]], base_ur
 
     builder_repo = meta["builder_repo"]
     upstream_repo = meta["upstream_repo"]
-    upstream_branch = meta.get("upstream_branch") or "next"
+    upstream_branch = meta.get("upstream_branch") or "master"
     zwrt_sha = meta["zwrt_sha"]
     zwrt_short = zwrt_sha[:8]
     remote_sha = meta.get("remote_zwrt_sha") or ""
@@ -707,7 +707,7 @@ wget -qO /etc/apk/repositories.d/zwrt-builder.list {esc(base_url)}/zwrt-builder.
       badge.className = 'badge b-tag';
       badge.textContent = '实时查询中...';
       try {{
-        const branch = SITE_META.upstream_branch || 'next';
+        const branch = SITE_META.upstream_branch || 'master';
         const resp = await fetch(`https://api.github.com/repos/${{SITE_META.upstream_repo}}/commits/${{encodeURIComponent(branch)}}`, {{
           headers: {{ 'Accept': 'application/vnd.github+json' }}
         }});
@@ -961,7 +961,7 @@ def main() -> int:
     ap.add_argument("--base-url", required=True)
     ap.add_argument("--builder-repo", required=True, help="e.g. Nattsu39/ZWRT-builder")
     ap.add_argument("--upstream-repo", default="fxfall/ZWRT")
-    ap.add_argument("--upstream-branch", default="next")
+    ap.add_argument("--upstream-branch", default="master")
     ap.add_argument("--profile", required=True)
     ap.add_argument("--zwrt-sha", required=True)
     ap.add_argument("--kernel-ver", required=True)
@@ -992,7 +992,7 @@ def main() -> int:
     inventory, recent_releases = collect_latest_firmware(devices, releases)
 
     # 2. Fetch remote upstream branch HEAD commit snapshot
-    upstream_branch = args.upstream_branch.strip() or "next"
+    upstream_branch = args.upstream_branch.strip() or "master"
     remote_sha = ""
     remote_msg = ""
     remote_date = ""
