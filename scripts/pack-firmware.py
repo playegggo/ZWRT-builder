@@ -118,9 +118,10 @@ def main() -> int:
     ap.add_argument("--zwrt-sha", required=True)
     ap.add_argument("--zwrt-branch", default="next")
     ap.add_argument("--kernel-ver", required=True)
+    ap.add_argument("--subtarget", default="zx279133", choices=("zx279133", "zx279132"))
     args = ap.parse_args()
 
-    target_dir = Path(args.zwrt_dir) / "bin/targets/zte/zx279133"
+    target_dir = Path(args.zwrt_dir) / "bin/targets/zte" / args.subtarget
     out_dir = Path(args.out_dir)
     if out_dir.exists():
         shutil.rmtree(out_dir)
