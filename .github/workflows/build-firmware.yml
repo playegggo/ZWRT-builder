@@ -50,9 +50,9 @@ on:
           - mt76
           - none
       zwrt_ref:
-        description: "Upstream fxfall/ZWRT branch, tag, or commit SHA (default: master)"
+        description: "Upstream fxfall/ZWRT branch, tag, or commit SHA (default: last known-good commit; master's mt76 fails to build)"
         type: string
-        default: "master"
+        default: "8c7d5d7d8e35ba95b1d488324064ae93f624ff80"
       publish_release:
         description: "Publish firmware images to GitHub Releases"
         type: boolean
@@ -143,7 +143,7 @@ jobs:
 
       - name: Shallow clone upstream fxfall/ZWRT to pin exact commit SHA
         env:
-          ZWRT_REF: ${{ inputs.zwrt_ref || 'master' }}
+          ZWRT_REF: ${{ inputs.zwrt_ref || '8c7d5d7d8e35ba95b1d488324064ae93f624ff80' }}
         run: |
           sudo mkdir -p /workdir
           sudo chown "$(id -u):$(id -g)" /workdir
@@ -185,7 +185,7 @@ jobs:
       - name: Finalize plan outputs
         id: plan
         env:
-          ZWRT_REF: ${{ inputs.zwrt_ref || 'master' }}
+          ZWRT_REF: ${{ inputs.zwrt_ref || '8c7d5d7d8e35ba95b1d488324064ae93f624ff80' }}
           ZWRT_SHA: ${{ steps.meta.outputs.zwrt_sha }}
         run: |
           TARGET="${{ inputs.target || 'zte_f7005mv3' }}"
