@@ -125,6 +125,18 @@ jobs:
       - name: Checkout ZWRT-builder
         uses: actions/checkout@v4
 
+      - name: Shallow clone upstream fxfall/ZWRT to pin exact commit SHA
+        env:
+          ZWRT_REF: ${{ inputs.zwrt_ref || '8c7d5d7d8e35ba95b1d488324064ae93f624ff80' }}
+        run: |
+          sudo mkdir -p /workdir
+          sudo chown "$(id -u):$(id -g)" /workdir
+          git clone --depth=1 --branch "$ZWRT_REF" "$ZWRT_REPO" "$ZWRT_DIR" || {
+            git clone --depth=1 "$ZWRT_REPO" "$ZWRT_DIR"
+            git -C "$ZWRT_DIR" fetch --depth=1 origin "$ZWRT_REF"
+            git -C "$ZWRT_DIR" checkout FETCH_HEAD
+          }
+
       - name: Resolve inputs & build matrix
         id: matrix
         run: |
@@ -139,19 +151,8 @@ jobs:
             --target "$TARGET" \
             --wifi-driver "$WIFI_DRIVER" \
             --publish-apk-repo "$PUBLISH_APK_REPO" \
-            --build-ib "$BUILD_IB"
-
-      - name: Shallow clone upstream fxfall/ZWRT to pin exact commit SHA
-        env:
-          ZWRT_REF: ${{ inputs.zwrt_ref || '8c7d5d7d8e35ba95b1d488324064ae93f624ff80' }}
-        run: |
-          sudo mkdir -p /workdir
-          sudo chown "$(id -u):$(id -g)" /workdir
-          git clone --depth=1 --branch "$ZWRT_REF" "$ZWRT_REPO" "$ZWRT_DIR" || {
-            git clone --depth=1 "$ZWRT_REPO" "$ZWRT_DIR"
-            git -C "$ZWRT_DIR" fetch --depth=1 origin "$ZWRT_REF"
-            git -C "$ZWRT_DIR" checkout FETCH_HEAD
-          }
+            --build-ib "$BUILD_IB" \
+            --zwrt-dir "$ZWRT_DIR"
 
       - name: Compute shared cache keys
         id: meta
@@ -409,7 +410,8 @@ jobs:
             --wifi "${{ matrix.wifi }}" \
             --apk-repo "${{ matrix.apk_repo }}" \
             --build-ib "${{ matrix.build_ib }}" \
-            --out "$CFG_FILE"
+            --out "$CFG_FILE" \
+            --subtarget "${{ matrix.subtarget }}"
           echo "config_file=${CFG_FILE}" >> "$GITHUB_OUTPUT"
           echo "config_hash=$(cat "$CFG_FILE" configs/kmod-exclusions.conf | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
 
@@ -534,8 +536,11 @@ jobs:
           BUILD_MODE: ${{ matrix.mode }}
           WIFI_MODE: ${{ matrix.wifi }}
           APK_REPO: ${{ matrix.apk_repo }}
+          SUBTARGET: ${{ matrix.subtarget }}
+          PROFILES: ${{ matrix.profiles }}
         run: |
-          if [ "$APK_REPO" != "true" ]; then
+          # The probe below emits zx279133 kmod feeds, so other subtargets must not embed it.
+          if [ "$APK_REPO" != "true" ] && [ "$SUBTARGET" = "zx279133" ]; then
             PROBE_PROFILE="zte_f7005mv3"
             PROBE_MODE="single"
             if [ -f "configs/optional-packages.config" ]; then
@@ -571,6 +576,13 @@ jobs:
             make prereq
             bash '${GITHUB_WORKSPACE}/scripts/toolchain-cache.sh' touch '${ZWRT_DIR}'
 
+            # defconfig silently drops profiles unknown to this subtarget; fail before compiling.
+            for p in \$(echo '${PROFILES}' | tr ',' ' '); do
+              grep -Eq \"^CONFIG_TARGET_(DEVICE_)?zte_${SUBTARGET}_DEVICE_\${p}=y\" .config || {
+                echo \"ERROR: profile '\${p}' is not available in upstream subtarget zte/${SUBTARGET}\" >&2
+                exit 1
+              }
+            done
             grep -q '^CONFIG_ALL_KMODS=y' .config
             grep -q '^# CONFIG_KERNEL_DEBUG_INFO is not set' .config
             grep -q '^CONFIG_PACKAGE_firewall4=y' .config
@@ -816,7 +828,8 @@ jobs:
             "${{ matrix.wifi }}" \
             "${{ needs.plan.outputs.zwrt_sha }}" \
             "${{ needs.plan.outputs.kernel_version }}" \
-            "${{ needs.plan.outputs.zwrt_branch }}"
+            "${{ needs.plan.outputs.zwrt_branch }}" \
+            "${{ matrix.subtarget }}"
 
       - name: Upload firmware workflow artifact
         uses: actions/upload-artifact@v4

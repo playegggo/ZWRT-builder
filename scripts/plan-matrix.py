@@ -8,7 +8,10 @@ per-device rootfs package isolation:
   - Batch groups: pon-nowifi, pon-wifi, routers
   - Full build across all ZWRT devices: all
 
-All targets share `cache_scope="zx279133"` so single-device and full builds reuse the same
+Upstream trees with a separate zte/zx279132 subtarget (detected via --zwrt-dir) need one
+extra job for the ZX279132 boards.
+
+ZX279133 targets share `cache_scope="zx279133"` so single-device and full builds reuse the same
 warm 4 GiB ccache and dl/ cache and emit an identical LINUX_VERMAGIC.
 """
 
@@ -32,6 +35,7 @@ def main() -> int:
     ap.add_argument("--wifi-driver", default="mt76", choices=("mt76", "none"))
     ap.add_argument("--publish-apk-repo", default="true")
     ap.add_argument("--build-ib", default="false")
+    ap.add_argument("--zwrt-dir", default="", help="Upstream ZWRT tree, used to detect its subtargets")
     args = ap.parse_args()
 
     reg = json.loads(Path(args.devices).read_text(encoding="utf-8"))
@@ -50,6 +54,11 @@ def main() -> int:
     router_dualslot = [d["slug"] for d in devices if d["group"] == "router-dualslot"]
     router_ubi = [d["slug"] for d in devices if d["group"] == "router-ubi"]
 
+    # Newer upstream trees build the ZX279132 boards in their own subtarget.
+    has_zx279132 = bool(args.zwrt_dir) and (
+        Path(args.zwrt_dir) / "target/linux/zte/zx279132/target.mk"
+    ).is_file()
+
     jobs = []
 
     def add_job(
@@ -65,19 +74,27 @@ def main() -> int:
         # In multi-profile SEPARATE_INITRAMFS builds, rebuild sr1010's initramfs.itb in a quick
         # post-step inside the same job after all packages and the APK repo are staged.
         sr1010_embedded = mode == "multi" and SR1010_DUALSLOT_SLUG in profiles
-        jobs.append(
-            {
-                "id": job_id,
-                "label": label,
-                "mode": mode,
-                "profiles": ",".join(profiles),
-                "wifi": wifi,
-                "cache_scope": cache_scope,
-                "apk_repo": apk_repo,
-                "build_ib": build_ib,
-                "sr1010_embedded_initramfs": sr1010_embedded,
-            }
-        )
+        by_subtarget: dict[str, list[str]] = {}
+        for slug in profiles:
+            subtarget = by_slug[slug].get("subtarget", cache_scope) if has_zx279132 else cache_scope
+            by_subtarget.setdefault(subtarget, []).append(slug)
+        for subtarget, slugs in by_subtarget.items():
+            split = len(by_subtarget) > 1 and subtarget != cache_scope
+            jobs.append(
+                {
+                    "id": f"{job_id}-{subtarget}" if split else job_id,
+                    "label": f"{label} [{subtarget}: {len(slugs)} boards]" if len(by_subtarget) > 1 else label,
+                    "mode": mode,
+                    "profiles": ",".join(slugs),
+                    "wifi": wifi,
+                    "subtarget": subtarget,
+                    "cache_scope": subtarget,
+                    # The online APK repo (kmods included) is only hosted for zx279133.
+                    "apk_repo": apk_repo and subtarget == cache_scope,
+                    "build_ib": build_ib,
+                    "sr1010_embedded_initramfs": sr1010_embedded and SR1010_DUALSLOT_SLUG in slugs,
+                }
+            )
 
     if target == "all":
         tag = "mt76 开源" if wifi_driver == "mt76" else "no-wifi"

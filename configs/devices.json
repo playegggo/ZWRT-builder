@@ -134,6 +134,7 @@
     },
     {
       "slug": "zte_g7615",
+      "subtarget": "zx279132",
       "name": "ZTE ZXHN G7615 (ZX279132)",
       "category": "pon-wifi",
       "group": "pon-wifi",
@@ -286,6 +287,7 @@
     },
     {
       "slug": "zte_g7615a",
+      "subtarget": "zx279132",
       "name": "ZTE ZXHN G7615A (ZX279132 Syzygy 双 UBI)",
       "category": "pon-wifi",
       "group": "pon-wifi",
@@ -296,6 +298,7 @@
     },
     {
       "slug": "zte_hx5_fm1pro",
+      "subtarget": "zx279132",
       "name": "ZTE ZXHN HX5-FM1Pro (中国移动 FTTR, ZX279132)",
       "category": "pon-wifi",
       "group": "pon-wifi",

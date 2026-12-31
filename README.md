@@ -66,6 +66,7 @@
 2. **单 Job Per-Device Rootfs 统一构建（全 30 机型严格隔离 + `vermagic` 100% 统一）**
    - `target=all` 通过 OpenWrt 原生 `CONFIG_TARGET_MULTI_PROFILE=y` + `CONFIG_TARGET_PER_DEVICE_ROOTFS=y` 在 **1 个统一 Job** 中仅编 1 次 Linux 7.3 内核与全量裁剪后 `kmod-*`，再按每款机型的 `DEVICE_PACKAGES` 生成各自独立隔离的 `squashfs-sysupgrade.bin` 与 `initramfs.itb`（路由器绝无 PON 驱动，无 Wi-Fi 光猫绝无 `mt76`/`ath12k`，`sr1010-max` 绝无双槽叠加层，`g7615av5` 的 `zte-fttrd` 也不再混入其他 Wi-Fi 6 机型；`zte_zxslc-sr1010` 双槽版在同 Job 末尾用轻量后置步重链其内嵌 `initramfs.itb`）。
    - 全部 30 款设备天然共享**完全一致的 `LINUX_VERMAGIC`**，全部兼容同一个 GitHub Pages 在线 APK/kmod 源。
+   - **例外（上游拆分 `zx279132` 子目标时）**：若所选上游版本包含 `target/linux/zte/zx279132`，`zte_g7615` / `zte_g7615a` / `zte_hx5_fm1pro` 会自动拆到第二个矩阵 Job 编译（`target=all` 即 27 + 3 款）。这 3 款的内核与 `zx279133` 不同，固件**不预置**本项目在线 APK 源，在线源也不提供其 kmod。
 3. **全量 `CONFIG_ALL_KMODS=y` + 智能硬件裁剪与编译加速**
    - 全局启用 `CONFIG_ALL_KMODS=y`、`CONFIG_REPRODUCIBLE_DEBUG_INFO=y`，关闭未入包的 `# CONFIG_KERNEL_DEBUG_INFO is not set`（运行时崩溃调用栈仍由 `CONFIG_KALLSYMS` + `CONFIG_FRAME_POINTER` 完整保留），配合 `4 GiB` 共享 `ccache`（`cache_scope=zx279133`）与 `make IGNORE_ERRORS=m`（防止 Linux 7.3 下冷门外置 `=m` 模块阻断构建）。
    - 通过 `scripts/prune-kmods.py` + `configs/kmod-exclusions.conf` 在 `make defconfig` 后自动裁掉光猫/路由不存在的硬件驱动（声卡、视频/V4L2、CAN、FireWire、IIO、WPAN、PCMCIA、PCIe 服务器网卡以及所有非板卡 PCIe/USB 无线驱动及其孤立大固件），完整保留全部文件系统、USB 存储/有线网卡/串口、网络协议栈/Netfilter/VPN/加密/容器模块与板卡内置 `mt7915e`/`mt7996e`/`ath12k` 驱动。
