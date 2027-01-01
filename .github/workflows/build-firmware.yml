@@ -388,6 +388,31 @@ jobs:
           git -C "$ZWRT_DIR" fetch --depth=1 origin "$ZWRT_SHA"
           git -C "$ZWRT_DIR" checkout FETCH_HEAD
 
+      - name: Install SR1010 boot components
+        id: sr1010-components
+        if: contains(matrix.profiles, 'zte_zxslc-sr1010')
+        run: |
+          UBOOT="${GITHUB_WORKSPACE}/files/sr1010-uboot.bin"
+          HEADER="${GITHUB_WORKSPACE}/files/sr1010-header.bin"
+          test -s "$UBOOT" || { echo "::error::Missing files/sr1010-uboot.bin"; exit 1; }
+          test -s "$HEADER" || { echo "::error::Missing files/sr1010-header.bin"; exit 1; }
+          [ "$(stat -c '%s' "$UBOOT")" = 1572864 ] || {
+            echo "::error::files/sr1010-uboot.bin must be exactly 1572864 bytes"
+            exit 1
+          }
+          [ "$(stat -c '%s' "$HEADER")" = 512 ] || {
+            echo "::error::files/sr1010-header.bin must be exactly 512 bytes"
+            exit 1
+          }
+
+          COMPONENT_DIR="$ZWRT_DIR/package/firmware/zte/flies"
+          mkdir -p "$COMPONENT_DIR"
+          install -m 600 "$UBOOT" "$COMPONENT_DIR/sr1010-uboot.bin"
+          install -m 600 "$HEADER" "$COMPONENT_DIR/sr1010-header.bin"
+          echo "uboot=$COMPONENT_DIR/sr1010-uboot.bin" >> "$GITHUB_OUTPUT"
+          echo "header=$COMPONENT_DIR/sr1010-header.bin" >> "$GITHUB_OUTPUT"
+          echo "[OK] Installed SR1010 boot components for the build."
+
       - name: Apply upstream compatibility patches
         run: python3 scripts/patch-upstream.py "$ZWRT_DIR" "${{ matrix.profiles }}"
 
@@ -631,6 +656,9 @@ jobs:
           key: dl-${{ matrix.cache_scope }}-${{ steps.cfg.outputs.config_hash }}-${{ needs.plan.outputs.feeds_hash }}-${{ needs.plan.outputs.external_pkgs_hash }}-${{ needs.plan.outputs.kernel_hash }}
 
       - name: Compile firmware
+        env:
+          SR1010_UBOOT_BIN: ${{ steps.sr1010-components.outputs.uboot }}
+          SR1010_HEADER_BIN: ${{ steps.sr1010-components.outputs.header }}
         run: |
           if [ "${{ needs.plan.outputs.no_cache }}" = "true" ]; then
             export CCACHE_DISABLE=1
@@ -768,6 +796,9 @@ jobs:
 
       - name: Rebuild embedded initramfs.itb for zte_zxslc-sr1010 (dual-slot)
         if: matrix.sr1010_embedded_initramfs == true
+        env:
+          SR1010_UBOOT_BIN: ${{ steps.sr1010-components.outputs.uboot }}
+          SR1010_HEADER_BIN: ${{ steps.sr1010-components.outputs.header }}
         run: |
           echo "=== Rebuilding embedded initramfs.itb for zte_zxslc-sr1010 (upstream dual-slot lacks with-initrd) ==="
           TARGET_BIN="$ZWRT_DIR/bin/targets/zte/zx279133"
