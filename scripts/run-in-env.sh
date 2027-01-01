@@ -34,6 +34,8 @@ if [ "${USE_DOCKER:-false}" = "true" ]; then
   # set boolean env var (even CCACHE_DISABLE="") as true.
   [ -n "${CCACHE_SLOPPINESS:-}" ] && DOCKER_ARGS+=(-e "CCACHE_SLOPPINESS=${CCACHE_SLOPPINESS}")
   [ -n "${CCACHE_MAXSIZE:-}" ] && DOCKER_ARGS+=(-e "CCACHE_MAXSIZE=${CCACHE_MAXSIZE}")
+  [ -n "${SR1010_UBOOT_BIN:-}" ] && DOCKER_ARGS+=(-e "SR1010_UBOOT_BIN=${SR1010_UBOOT_BIN}")
+  [ -n "${SR1010_HEADER_BIN:-}" ] && DOCKER_ARGS+=(-e "SR1010_HEADER_BIN=${SR1010_HEADER_BIN}")
   if [ "${CCACHE_DISABLE:-}" = "1" ] || [ "${CCACHE_DISABLE:-}" = "true" ]; then
     DOCKER_ARGS+=(-e CCACHE_DISABLE=1)
   fi

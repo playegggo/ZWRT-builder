@@ -8,6 +8,10 @@
 - `flies/sr1010-uboot.bin`（SR1010 原厂 U-Boot）
 - `flies/sr1010-header.bin`（SR1010 原厂固件头）
 
+在本仓库中，SR1010 构建所用文件位于 `files/sr1010-uboot.bin` 和
+`files/sr1010-header.bin`。GitHub Actions 仅在构建 SR1010 / SR1010 Max 时校验文件尺寸，
+并复制到上游构建目录 `package/firmware/zte/flies/`。
+
 上述文件的版权与知识产权归原版权方（中兴通讯股份有限公司）所有，**不包含在本项目 `GPL-2.0-only` 或其他开源许可证的授权范围内**：
 
 1. **研究用途**：本项目仅出于嵌入式硬件研究、学习与技术验证目的引用上述固件文件，并非用于替代原厂官方固件分发。
@@ -23,6 +27,11 @@ The following binary files under `flies/` originate from the **official ZTE SR10
 - `flies/zx279133-npu.bin` (ZX279133 NPU microcode)
 - `flies/sr1010-uboot.bin` (SR1010 stock U-Boot)
 - `flies/sr1010-header.bin` (SR1010 stock firmware header)
+
+In this repository, the SR1010 build inputs are stored at
+`files/sr1010-uboot.bin` and `files/sr1010-header.bin`. GitHub Actions validates
+their sizes only for SR1010 / SR1010 Max builds and copies them to the upstream
+build tree at `package/firmware/zte/flies/`.
 
 All copyrights and intellectual property rights belong to the original copyright holder (ZTE Corporation). These files are **explicitly excluded from `GPL-2.0-only` and all other open-source licenses** in this repository:
 
